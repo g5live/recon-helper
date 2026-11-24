@@ -4,17 +4,27 @@ Recon Helper helps a tester turn scan results into a clear next action or a rete
 
 ## 1. Compare scans and report a retest
 
-- Record an outcome for each TCP connection attempt. Keep refusal, timeout, other errors and untested ports distinct. Preserve the existing open findings and partial reports.
-- Import Recon Helper JSON and Nmap XML into a common format. Keep the source, scope, protocol, scan settings, time, completion status and any known vantage point. Preserve original evidence and distinguish service hints from probe results.
-- Add a local `compare` command. Start with port outcomes and TLS changes. Flag unequal scope or unknown coverage instead of treating missing findings as fixed.
-- Generate a short, editable retest summary linked to the evidence. Start with Markdown or printable HTML; add PDF when there is a report worth exporting.
+**Core workflow implemented and verified.**
 
-Done means a lab retest can distinguish a changed certificate, a refused connection and a port that was never retested.
+- TCP reports distinguish open connections, refusals, timeouts and other errors. Partial reports preserve recorded outcomes and open findings.
+- Recon Helper JSON and Nmap XML import into a common format that retains the original export, explicit port observations and available scan metadata. Nmap’s declared port selection is kept by protocol. Service names inferred from port numbers are distinguishable from probe results.
+- The offline `compare` command shows port outcomes and recorded TLS changes. It flags unequal or unknown declared scope and preserves gaps in observations.
+- `compare --summary` produces an editable Markdown note with the source filenames, scope warnings and the evidence behind recorded changes.
+
+The offline acceptance test distinguished a changed certificate, a refused connection and a port outside the retest’s selection. A live Kali-to-Meta2 check verified the mixed-format workflow with SSH and HTTP on two selected TCP ports.
+
+**Remaining work.** Improve capture and comparison of scan settings and network vantage point where available. Nmap requested target scope can still be unknown. Consider printable HTML or PDF when there is a need for those formats.
 
 ## 2. Triage leads and review evidence
 
-- Match observed product and version evidence to candidate advisories. Show the match reason, version or configuration gaps, and a suggested verification step. Do not run exploits automatically.
-- Add a local review view for comparing runs, keeping notes and marking findings as reviewed. Consider shared workspaces only after the local workflow is useful on real engagements.
+**Local review implemented and exercised in the lab.**
+
+- `compare --review` produces a Markdown checklist with note fields, retest service evidence and a manual advisory triage section. Review decisions are saved by editing the generated file.
+- Service evidence distinguishes port hints, banner-based identifications and Nmap probe results. It shows recorded product and version fields, including for endpoints whose port state stayed the same.
+
+**Next.** Show the captured banner alongside its service entry. The live Meta2 HTTP response is already in the saved JSON and can verify this change offline.
+
+**Later.** Match observed product and version evidence to candidate advisories and explain the match, what remains uncertain, and what evidence to verify. Revisit carrying review decisions across runs after the local workflow has had more use.
 
 ## 3. Map the attack surface
 

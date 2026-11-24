@@ -10,7 +10,7 @@ from recon.output import render, write_report
 from recon.scanner import TargetError, scan
 from recon.udp import scan_udp
 from xml.etree.ElementTree import ParseError
-from recon.compare import compare_scans
+from recon.compare import compare_scans, scope_warnings
 from recon.evidence import SavedScan, load_nmap_xml, load_recon_json
 from recon.retest import render_retest_summary
 
@@ -164,7 +164,9 @@ def compare_main(arguments: list[str]) -> int:
         description="Compare two saved scans without sending probes.",)
     parser.add_argument("baseline", type=Path)
     parser.add_argument("retest", type=Path)
-    parser.add_argument("--summary", action="store_true", help="print a Markdown retest summary",)
+    output_mode = parser.add_mutually_exclusive_group()
+    output_mode.add_argument("--summary", action="store_true", help="print a Markdown retest summary")
+    output_mode.add_argument("--review", action="store_true", help="print an editable Markdown review checklist"),
     args = parser.parse_args(arguments)
     try:
         baseline = load_saved_scan(args.baseline)
@@ -173,12 +175,21 @@ def compare_main(arguments: list[str]) -> int:
     except (OSError, ValueError, ParseError, KeyError, TypeError, OverflowError) as error:
         print(f"Cannot compare scans: {error}", file=sys.stderr)
         return 2
-    if args.summary:
-        print(render_retest_summary(baseline, retest, deltas))
+    if args.summary or args.review:
+        summary = render_retest_summary(
+            baseline,
+            retest,
+            deltas,
+            baseline_name=args.baseline.name,
+            retest_name=args.retest.name,
+            review=args.review,)
+        print(summary)
         return 0
     print(f"Baseline: {args.baseline} ({baseline.source})")
     print(f"Retest:   {args.retest} ({retest.source})")
     print("These are recorded outcomes. Scope and vantage point have not been verified.")
+    for warning in scope_warnings(baseline, retest):
+        print(warning)
     for label, scan in (("Baseline", baseline), ("Retest", retest)):
         if scan.interrupted is True:
             print(f"{label} was interrupted; its observations are partial.")

@@ -64,6 +64,8 @@ Exports create new files only; existing files are never overwritten and parent d
 
 ## Read the results
 
+**TCP outcomes.** JSON reports record successful connections, refusals, timeouts and other connection errors separately. A port without a recorded outcome remains unobserved. An interrupted scan can still preserve a confirmed open port while its follow-up checks are pending.
+
 **Port hints and banners:** `HINT` / `service` is the usual service associated with that port. `DETECTED` / `detected_service` records supported banner evidence: SSH identification lines or `220` greetings explicitly naming FTP. Generic greetings remain unidentified. The captured banner is kept alongside the result; advertised software and versions still need checking.
 
 **HTTP (`--http`):** adds requests to collect status, redirects, page title, selected headers, security-header observations and `robots.txt` paths. Technology clues are observations to follow up, not verified product identification.
@@ -102,11 +104,21 @@ python recon.py compare baseline.json retest.json
 python recon.py compare baseline.json retest.json --summary
 ```
 
-`compare` accepts Recon Helper JSON and Nmap XML (`-oX`) and does not send probes. `--summary` prints a short Markdown retest note. A missing observation does not mean a port closed or a finding was fixed. For certificate comparisons, use two Recon Helper reports with fingerprints from the same target name or IP and TLS mode.
+`compare` reads Recon Helper JSON and Nmap XML (`-oX`) offline. It compares recorded outcomes by IP address, protocol and port, and flags differences or gaps in recorded scope. Nmap XML can declare the TCP and UDP port selections even when its requested target scope is unknown. An endpoint missing from the retest is shown as unobserved. For certificate comparisons, use two Recon Helper reports with fingerprints from the same target name or IP and TLS mode.
+
+`--summary` prints an editable Markdown retest note with the input filenames. For a local review checklist, put the scan whose service evidence you want to review second:
+
+```bash
+python recon.py compare baseline.json retest.xml --review > review.md
+```
+
+Mark findings as reviewed and add notes in the Markdown file. Use a fresh output filename when generating another checklist so the shell preserves your earlier notes. The review labels service hints, banner-based identifications and Nmap probe results separately, and shows product and version fields where recorded. The advisory section is for manual triage.
+
+A live Kali-to-Meta2 lab check confirmed that Recon Helper and Nmap both recorded SSH and HTTP open on the selected TCP ports. The review showed Nmap’s recorded OpenSSH and Apache versions and flagged the unknown Nmap target scope.
 
 ## Next steps
 
-Next: capture more scan context so retest reports can flag differences in scope and network vantage point. See the [roadmap](docs/ROADMAP.md) and [release checklist](docs/RELEASE_READINESS.md).
+Show captured banners directly in the review, then continue work on advisory matching and scan context. See the [roadmap](docs/ROADMAP.md) and [release checklist](docs/RELEASE_READINESS.md).
 
 ## Development and tests
 

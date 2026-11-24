@@ -80,3 +80,43 @@ def compare_scans(baseline: SavedScan, retest: SavedScan) -> tuple[EndpointDelta
             key, kind, old, new,
             tls_changes=_compare_tls(old, new),))
     return tuple(changes)
+
+def declared_port_scope(scan: SavedScan) -> set[tuple[str, int]]:
+    """Return declared TCP/UDP ports, or an empty set if scope is unknown."""
+    if scan.source == "recon-helper" and len(scan.protocols) == 1:
+        protocol, = scan.protocols
+        return {(protocol, port) for port in scan.requested_ports}
+    scope: set[tuple[str, int]] = set()
+    for info in scan.nmap_scan_info:
+        protocol = info.protocol
+        if protocol not in ("tcp", "udp"):
+            continue
+        if not info.ports:
+            return set()
+        for item in info.ports.split(","):
+            first, _, last = item.partition("-")
+            try:
+                start = int(first)
+                end = int(last) if last else start
+            except ValueError:
+                return set()
+            if not 0 <= start <= end <= 65535:
+                return set()
+            scope.update((protocol, port) for port in range(start, end + 1))
+    return scope
+
+def scope_warnings(baseline: SavedScan, retest: SavedScan) -> tuple[str, ...]:
+    scope_fields = [
+        ("target", baseline.requested_targets, retest.requested_targets),
+        ("protocol", baseline.protocols, retest.protocols),
+        ("port", declared_port_scope(baseline), declared_port_scope(retest)),]
+    warnings = []
+    for label, before, after in scope_fields:
+        missing = [name
+            for name, values in (("baseline", before), ("retest", after))
+            if not values]
+        if missing:
+            warnings.append(f"{label.capitalize()} scope is unknown for {' and '.join(missing)}.")
+        elif set(before) != set(after):
+            warnings.append(f"Recorded {label} scope differs between scans.")
+    return tuple(warnings)

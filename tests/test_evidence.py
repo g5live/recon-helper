@@ -22,18 +22,30 @@ class ReconEvidenceTests(unittest.TestCase):
         tls = {"certificate_verified": True, "version": "TLSv1.3"}
         report = self.load_report(
             {
-                "open_ports": [{"port": 443, "tls": tls}],
+                "open_ports": [{
+                    "port": 443, "tls": tls, "service": "https",
+                    "detected_service": "http", "banner": "HTTP/1.1 200 OK",
+                }],
                 "tcp_attempts": [
                     {"port": 443, "outcome": "open", "evidence": "Connected"},
                     {"port": 22, "outcome": "timeout", "evidence": "Timed out"},],},
             ports=[22, 443, 8443],
-            interrupted=True,)
+            interrupted=True,
+            engine="async",
+            vantage_point="office",)
         self.assertEqual(report.requested_ports, (22, 443, 8443))
         self.assertTrue(report.interrupted)
+        self.assertEqual(report.completion_status, "interrupted")
+        self.assertEqual(report.vantage_point, "office")
+        self.assertEqual(report.settings, {"engine": "async"})
+        self.assertEqual(json.loads(report.source_document)["ports"], [22, 443, 8443])
         self.assertEqual(
             [(item.port, item.outcome) for item in report.observations],
             [(22, "timeout"), (443, "open")],)
         self.assertEqual(report.observations[1].tls, tls)
+        self.assertEqual(report.observations[1].service, "http")
+        self.assertEqual(report.observations[1].service_method, "banner")
+        self.assertEqual(report.observations[1].banner, "HTTP/1.1 200 OK")
 
     def test_older_tcp_report_does_not_guess_from_checked_ports(self):
         report = self.load_report({
@@ -58,7 +70,9 @@ class ReconEvidenceTests(unittest.TestCase):
 
 class NmapEvidenceTests(unittest.TestCase):
     def test_imports_explicit_tcp_and_udp_ports_separately(self):
-        xml = """<nmaprun start="0">
+        xml = """<nmaprun start="0" version="7.95">
+          <scaninfo type="syn" protocol="tcp" services="1-998"/>
+          <scaninfo type="udp" protocol="udp" services="53"/>
           <host>
             <address addr="192.0.2.10" addrtype="ipv4"/>
             <ports>
@@ -83,6 +97,12 @@ class NmapEvidenceTests(unittest.TestCase):
         self.assertEqual(report.source, "nmap")
         self.assertEqual(report.started_at, "1970-01-01T00:00:00+00:00")
         self.assertIs(report.interrupted, False)
+        self.assertEqual(report.completion_status, "completed")
+        self.assertEqual(report.protocols, ("tcp", "udp"))
+        self.assertEqual(report.nmap_scan_info[0].ports, "1-998")
+        self.assertEqual(report.nmap_scan_info[0].scan_type, "syn")
+        self.assertEqual(report.settings, {"version": "7.95"})
+        self.assertEqual(report.source_document, xml.encode("utf-8"))
         self.assertEqual(
             [(item.address, item.protocol, item.port, item.outcome,item.evidence, item.service_method)
                 for item in report.observations],
