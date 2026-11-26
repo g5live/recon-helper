@@ -1,4 +1,4 @@
-![G5LIVE — Build · Understand · Apply](assets/brand/g5live.svg)
+<img src="assets/brand/g5live.svg" width="480" alt="G5LIVE — Build · Understand · Apply">
 
 # Recon Helper
 

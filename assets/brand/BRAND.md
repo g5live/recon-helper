@@ -2,7 +2,7 @@
 
 Build · Understand · Apply.
 
-The supplied original G5 emblem (`static/brand/g5-mark.png`) is the primary mark. Preserve its aspect ratio and artwork; it already includes purple, sea green, papaya and red bands. Do not replace it with the earlier connected-node mark. Its provenance is the user's G5_logo_v2_sml.png.
+The shared identity uses the supplied metallic G5 emblem and G5LIVE wordmark. Keep the artwork’s aspect ratio and the app title separate. Use `g5live.svg` for repository and documentation banners and the square dark emblem for small app and project icons. See the [shared dark, light and winter artwork](https://github.com/g5live/g5live/tree/main/assets/brand).
 
 | Role | Light | Dark |
 | --- | --- | --- |
