@@ -1,10 +1,10 @@
-<img src="assets/brand/g5live.svg" width="480" alt="G5LIVE — Build · Understand · Apply">
+<img src="assets/brand/g5_boot.jpg" width="480" alt="G5LIVE — Boot · Create · Deploy">
 
 # Recon Helper
 
 A Python tool I'm building to support my cybersecurity and pentesting learning. It checks selected TCP or UDP ports, gathers service clues and helps me decide what to investigate next.
 
-**Build · Understand · Apply:** build something useful, understand what the results mean, then apply that knowledge in a lab.
+**Boot · Create · Deploy:** build something useful, understand what the results mean, then apply that knowledge in a lab.
 
 Only use it on systems you own or have permission to test. An open port is a starting point for investigation, not proof of a vulnerability.
 

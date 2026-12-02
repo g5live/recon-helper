@@ -1,8 +1,8 @@
 # G5LIVE brand
 
-Build · Understand · Apply.
+Boot · Create · Deploy.
 
-The shared identity uses the supplied metallic G5 emblem and G5LIVE wordmark. Keep the artwork’s aspect ratio and the app title separate. Use `g5live.svg` for repository and documentation banners and the square dark emblem for small app and project icons. See the [shared dark, light and winter artwork](https://github.com/g5live/g5live/tree/main/assets/brand).
+The shared identity uses the supplied metallic G5 emblem and G5LIVE wordmark. Keep the artwork’s aspect ratio and the app title separate. Use [g5_boot.jpg](g5_boot.jpg) for repository and documentation banners and the square dark emblem for small app and project icons. See the [shared dark, light and winter artwork](https://github.com/g5live/g5live/tree/main/assets/brand).
 
 | Role | Light | Dark |
 | --- | --- | --- |
